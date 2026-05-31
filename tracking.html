@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order — CoffeeDoza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,500;1,600;1,700;1,900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* PAGE HEADER */
+    .page-header { background: var(--primary); border-bottom: 1px solid var(--border); padding: 2.5rem 1.5rem; }
+    .page-header-inner { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+    @media(min-width:768px){ .page-header-inner { flex-direction: row; align-items: flex-end; justify-content: space-between; } }
+    .page-header .section-label { color: rgba(250,246,240,.4); border-color: rgba(250,246,240,.15); }
+    .page-header .section-h2 { color: var(--primary-foreground); }
+    .page-header .section-h2 .italic { color: var(--accent); }
+    .page-header-sub { font-family: var(--font-display); font-style: italic; font-size: 1.125rem; color: rgba(250,246,240,.55); line-height: 1.5; max-width: 24rem; }
+
+    /* LAYOUT */
+    .tracking-wrap { max-width: 48rem; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+    /* SEARCH CARD */
+    .search-card { border: 1px solid var(--border); background: var(--card); padding: 1.5rem; margin-bottom: 1.5rem; }
+    .search-card h3 { font-family: var(--font-display); font-size: 1.1rem; color: var(--primary); margin-bottom: 1rem; }
+    .search-row { display: flex; gap: .75rem; }
+    .search-row input { flex: 1; padding: .65rem 1rem; border: 1px solid var(--border); background: var(--input); font-family: var(--font-sans); font-size: .875rem; color: var(--foreground); transition: border-color .2s; }
+    .search-row input:focus { outline: none; border-color: var(--accent); }
+    .search-row input::placeholder { color: var(--muted-foreground); }
+    .btn-track { background: var(--primary); color: var(--primary-foreground); padding: .65rem 1.4rem; font-family: var(--font-sans); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; border: none; cursor: pointer; transition: background .2s; white-space: nowrap; }
+    .btn-track:hover { background: var(--accent); }
+
+    /* ORDER CARD */
+    .order-card { border: 1px solid var(--border); background: var(--card); margin-bottom: 1.5rem; overflow: hidden; }
+    .order-card-header { background: var(--primary); padding: 1.1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+    .order-card-id { font-family: var(--font-sans); font-size: .7rem; text-transform: uppercase; letter-spacing: .15em; color: rgba(250,246,240,.55); }
+    .order-card-name { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--primary-foreground); }
+    .order-card-date { font-size: .72rem; color: rgba(250,246,240,.45); font-family: var(--font-sans); }
+
+    /* STATUS BADGE */
+    .status-badge { display: inline-block; padding: .28rem .75rem; font-family: var(--font-sans); font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+    .status-pending   { background: rgba(255,152,0,.15);  color: #E65100; border: 1px solid rgba(230,81,0,.2); }
+    .status-preparing { background: rgba(25,118,210,.12); color: #1565C0; border: 1px solid rgba(21,101,192,.2); }
+    .status-ready     { background: rgba(46,125,50,.12);  color: #2E7D32; border: 1px solid rgba(46,125,50,.2); }
+    .status-delivered { background: rgba(106,27,154,.1);  color: #6A1B9A; border: 1px solid rgba(106,27,154,.2); }
+    .status-cancelled { background: rgba(183,28,28,.1);   color: #B71C1C; border: 1px solid rgba(183,28,28,.2); }
+
+    /* TIMELINE */
+    .timeline { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+    .tl-steps { display: flex; flex-direction: column; gap: 0; position: relative; }
+    .tl-steps::before { content: ''; position: absolute; left: .55rem; top: 1rem; bottom: 1rem; width: 1.5px; background: var(--border); }
+    .tl-step { display: flex; align-items: flex-start; gap: 1rem; padding-bottom: 1.4rem; position: relative; }
+    .tl-step:last-child { padding-bottom: 0; }
+    .tl-dot { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid var(--border); background: var(--background); flex-shrink: 0; margin-top: .15rem; position: relative; z-index: 1; transition: all .3s; }
+    .tl-dot.done    { background: var(--accent);  border-color: var(--accent); }
+    .tl-dot.current { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(61,31,13,.15); animation: tlPulse 1.8s ease-in-out infinite; }
+    .tl-dot.success { background: #2E7D32;         border-color: #2E7D32; }
+    @keyframes tlPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+    .tl-text {}
+    .tl-label { font-family: var(--font-sans); font-size: .875rem; font-weight: 600; color: var(--muted-foreground); }
+    .tl-label.active { color: var(--primary); }
+    .tl-sub { font-size: .78rem; color: var(--muted-foreground); margin-top: .15rem; line-height: 1.5; }
+
+    /* META GRID */
+    .order-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 1px solid var(--border); }
+    @media(min-width:480px){ .order-meta { grid-template-columns: repeat(4,1fr); } }
+    .meta-item { padding: 1rem 1.25rem; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .meta-item:last-child, .meta-item:nth-child(even) { border-right: none; }
+    @media(min-width:480px){ .meta-item:nth-child(even) { border-right: 1px solid var(--border); } .meta-item:last-child { border-right: none; } }
+    .meta-lbl { font-size: .6rem; text-transform: uppercase; letter-spacing: .15em; color: var(--muted-foreground); font-family: var(--font-sans); margin-bottom: .25rem; }
+    .meta-val { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--primary); }
+
+    /* ITEMS LIST */
+    .order-items { padding: 1.25rem 1.5rem; }
+    .order-items h4 { font-size: .65rem; text-transform: uppercase; letter-spacing: .15em; color: var(--muted-foreground); margin-bottom: .75rem; font-family: var(--font-sans); }
+    .oi-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .875rem; }
+    .oi-row:last-child { border-bottom: none; }
+    .oi-name { display: flex; align-items: center; gap: .5rem; color: var(--foreground); }
+    .oi-qty  { color: var(--muted-foreground); font-size: .75rem; }
+    .oi-price { font-family: var(--font-display); font-weight: 600; color: var(--accent); }
+    .oi-total { display: flex; justify-content: space-between; padding-top: .85rem; margin-top: .5rem; border-top: 1.5px solid var(--border); font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--primary); }
+    .oi-total .val { color: var(--accent); }
+
+    .order-note { margin: 0 1.5rem 1.25rem; background: rgba(200,112,42,.06); border: 1px solid rgba(200,112,42,.18); padding: .75rem 1rem; font-size: .82rem; color: var(--muted-foreground); font-family: var(--font-sans); line-height: 1.5; }
+    .order-note strong { color: var(--primary); }
+
+    .order-actions { padding: 1.1rem 1.5rem; border-top: 1px solid var(--border); display: flex; gap: .75rem; flex-wrap: wrap; }
+    .btn-refresh { display: flex; align-items: center; gap: .5rem; background: var(--secondary); color: var(--primary); padding: .6rem 1.2rem; font-family: var(--font-sans); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; border: 1px solid var(--border); cursor: pointer; transition: background .2s; }
+    .btn-refresh:hover { background: var(--muted); }
+    .btn-new { display: flex; align-items: center; gap: .5rem; background: var(--accent); color: #fff; padding: .6rem 1.2rem; font-family: var(--font-sans); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; border: none; cursor: pointer; text-decoration: none; transition: background .2s; }
+    .btn-new:hover { background: var(--primary); }
+
+    /* MY ORDERS */
+    .my-orders { margin-top: 2.5rem; }
+    .my-orders h3 { font-family: var(--font-display); font-size: 1.25rem; color: var(--primary); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: .75rem; }
+    .order-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: 1rem 1.25rem; border: 1px solid var(--border); background: var(--card); margin-bottom: .5rem; cursor: pointer; transition: border-color .2s, background .2s; }
+    .order-row:hover { border-color: var(--accent); background: var(--secondary); }
+    .or-left .or-id    { font-family: var(--font-sans); font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-foreground); }
+    .or-left .or-items { font-family: var(--font-display); font-size: .95rem; color: var(--primary); margin-top: .15rem; }
+    .or-left .or-date  { font-size: .72rem; color: var(--muted-foreground); margin-top: .1rem; }
+    .or-right { display: flex; align-items: center; gap: .75rem; }
+    .or-total { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--accent); }
+
+    /* EMPTY / NOT FOUND */
+    .empty-state { text-align: center; padding: 3rem 2rem; border: 1px solid var(--border); background: var(--card); }
+    .empty-icon { font-size: 2.5rem; margin-bottom: .75rem; }
+    .empty-state h3 { font-family: var(--font-display); font-size: 1.25rem; color: var(--primary); margin-bottom: .4rem; }
+    .empty-state p  { font-size: .875rem; color: var(--muted-foreground); }
+  </style>
+</head>
+<body>
+
+  <!-- MOBILE MENU -->
+  <div id="mobile-menu" role="dialog" aria-modal="true">
+    <button class="mobile-close" onclick="closeMobileMenu()">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <nav>
+      <a href="index.html" onclick="closeMobileMenu()">Home</a>
+      <a href="menu.html" onclick="closeMobileMenu()">Menu</a>
+      <a href="tracking.html" onclick="closeMobileMenu()">Track Order</a>
+    </nav>
+    <div class="mobile-cta-wrap">
+      <a href="menu.html" class="mobile-cta" onclick="closeMobileMenu()">Order Now</a>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header id="site-header">
+    <div class="desktop-left">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="menu.html" class="nav-link">Menu</a>
+      <a href="tracking.html" class="nav-link" style="color:var(--accent)">Track Order</a>
+    </div>
+    <div class="mobile-left">
+      <button onclick="openMobileMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+    <div class="header-logo-wrap">
+      <a href="index.html" style="display:flex;align-items:center;gap:.5rem;">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=80&h=80&fit=crop" alt="CoffeeDoza" />
+        <span class="header-brand" id="brand-text">CoffeeDoza</span>
+      </a>
+    </div>
+    <div class="desktop-right">
+      <a href="login.html" class="nav-link">Sign In</a>
+      <a href="menu.html" class="btn-order-sm">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Order
+      </a>
+    </div>
+    <div class="mobile-right">
+      <a href="login.html">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </a>
+      <a href="menu.html">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="reveal-on-scroll stagger-1">
+        <span class="section-label">02 — Order Status</span>
+        <h1 class="section-h2">Track your<br/><span class="italic">order</span></h1>
+      </div>
+      <p class="page-header-sub reveal-on-scroll stagger-2">Live status updates from pending to ready. Enter your order ID or browse your recent orders below.</p>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <main>
+    <div class="tracking-wrap">
+
+      <!-- SEARCH -->
+      <div class="search-card reveal-on-scroll stagger-1">
+        <h3>🔍 Search by Order ID</h3>
+        <div class="search-row">
+          <input type="text" id="order-id-input" placeholder="e.g. ORD-1714000000000" />
+          <button class="btn-track" onclick="searchOrder()">Track</button>
+        </div>
+      </div>
+
+      <!-- ORDER DISPLAY -->
+      <div id="order-display"></div>
+
+      <!-- MY ORDERS -->
+      <div id="my-orders"></div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=64&h=64&fit=crop" alt="CoffeeDoza" />
+        <span class="footer-brand-name">CoffeeDoza</span>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="tracking.html">Track Order</a>
+        <a href="login.html">Sign In</a>
+      </div>
+      <div class="footer-legal">
+        <a href="#">Privacy</a><a href="#">Terms</a>
+        <span>© 2026 CoffeeDoza</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+<script>
+  /* ============================================================
+     tracking.html — loads orders from api/tracking.php
+  ============================================================ */
+  const STATUS_INFO = {
+    pending:   { icon:'⏳', label:'Order Received',   sub:'Your order is queued and will be prepared shortly.' },
+    preparing: { icon:'👨‍🍳', label:'Being Prepared',  sub:'Our barista is crafting your order right now.' },
+    ready:     { icon:'✅', label:'Ready for Pickup!', sub:'Your order is ready — head to the counter.' },
+    delivered: { icon:'🎉', label:'Delivered',         sub:'Enjoy! Thank you for choosing CoffeeDoza.' },
+    cancelled: { icon:'❌', label:'Cancelled',         sub:'This order was cancelled.' },
+  };
+  const STATUSES = ['pending','preparing','ready','delivered'];
+
+  let currentOrderId = null;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    await initNav();
+
+    // Require login to track orders
+    const user = Auth.get();
+    if (!user) {
+      // Show a login wall instead of the tracking content
+      document.querySelector('.tracking-wrap').innerHTML = `
+        <div style="
+          text-align:center;padding:4rem 2rem;
+          border:1px solid var(--border);background:var(--card);
+          margin-top:1rem;">
+          <div style="font-size:2.5rem;margin-bottom:1rem;">🔒</div>
+          <h3 style="font-family:var(--font-display);font-size:1.5rem;
+                     color:var(--primary);margin-bottom:.5rem;">
+            Sign in to track your orders
+          </h3>
+          <p style="font-size:.9rem;color:var(--muted-foreground);
+                    margin-bottom:1.5rem;line-height:1.6;">
+            You need an account to place and track orders at CoffeeDoza.
+          </p>
+          <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+            <a href="login.html?next=tracking.html" style="
+              background:var(--accent);color:#fff;
+              padding:.75rem 1.8rem;font-family:var(--font-sans);
+              font-size:.82rem;font-weight:600;text-transform:uppercase;
+              letter-spacing:.1em;text-decoration:none;transition:background .2s;">
+              Sign In
+            </a>
+            <a href="login.html?next=tracking.html" style="
+              background:none;color:var(--primary);
+              border:1px solid var(--border);
+              padding:.75rem 1.8rem;font-family:var(--font-sans);
+              font-size:.82rem;font-weight:600;text-transform:uppercase;
+              letter-spacing:.1em;text-decoration:none;">
+              Create Account
+            </a>
+          </div>
+        </div>`;
+      return;
+    }
+
+    // Auto-load from URL param
+    const urlId = new URLSearchParams(location.search).get('id');
+    if (urlId) {
+      document.getElementById('order-id-input').value = urlId;
+      await loadOrder(parseInt(urlId));
+    }
+
+    await renderMyOrders();
+
+    document.querySelectorAll('.reveal-on-scroll')
+      .forEach(el => revealObserver.observe(el));
+  });
+
+  // ── Load single order ────────────────────────────────────
+  async function loadOrder(id) {
+    currentOrderId = id;
+    document.getElementById('order-display').innerHTML =
+      `<div style="text-align:center;padding:2rem;color:var(--muted-foreground)">Loading…</div>`;
+    try {
+      const r = await API.get(`api/tracking.php?id=${id}`);
+      if (!r.success) {
+        renderOrderNotFound(); return;
+      }
+      renderOrder(r.data.order);
+    } catch {
+      renderOrderNotFound();
+    }
+  }
+
+  function searchOrder() {
+    const id = parseInt(document.getElementById('order-id-input').value.trim());
+    if (!id) return;
+    loadOrder(id);
+  }
+
+  function refreshCurrent() {
+    if (currentOrderId) loadOrder(currentOrderId);
+  }
+
+  function renderOrderNotFound() {
+    document.getElementById('order-display').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <h3>Order not found</h3>
+        <p>Double-check the ID and try again.</p>
+      </div>`;
+  }
+
+  function renderOrder(order) {
+    const el       = document.getElementById('order-display');
+    const curIdx   = STATUSES.indexOf(order.status);
+    const isCancelled = order.status === 'cancelled';
+
+    const steps = isCancelled
+      ? [{ ...STATUS_INFO.cancelled, dotClass: 'current' }]
+      : STATUSES.map((s, i) => ({
+          ...STATUS_INFO[s],
+          dotClass: i < curIdx ? 'done' : i === curIdx ? (s === 'delivered' ? 'success' : 'current') : ''
+        }));
+
+    el.innerHTML = `
+      <div class="order-card reveal-on-scroll stagger-1">
+        <div class="order-card-header">
+          <div>
+            <div class="order-card-id">Order #${order.id}</div>
+            <div class="order-card-name">${order.customer_name} — Table ${order.table_number}</div>
+            <div class="order-card-date">${fmtDate(order.created_at)}</div>
+          </div>
+          ${statusBadge(order.status)}
+        </div>
+
+        <div class="timeline">
+          <div class="tl-steps">
+            ${steps.map(s => `
+              <div class="tl-step">
+                <div class="tl-dot ${s.dotClass}"></div>
+                <div class="tl-text">
+                  <div class="tl-label${s.dotClass ? ' active' : ''}">${s.icon} ${s.label}</div>
+                  <div class="tl-sub">${s.sub}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="order-meta">
+          <div class="meta-item"><div class="meta-lbl">Customer</div><div class="meta-val">${order.customer_name}</div></div>
+          <div class="meta-item"><div class="meta-lbl">Table</div><div class="meta-val">No. ${order.table_number}</div></div>
+          <div class="meta-item"><div class="meta-lbl">Items</div><div class="meta-val">${order.items.reduce((s,i)=>s+i.quantity,0)}</div></div>
+          <div class="meta-item"><div class="meta-lbl">Total</div><div class="meta-val" style="color:var(--accent)">${order.total} DA</div></div>
+        </div>
+
+        ${order.note ? `<div class="order-note"><strong>Note:</strong> ${order.note}</div>` : ''}
+
+        <div class="order-items">
+          <h4>Items Ordered</h4>
+          ${order.items.map(i => `
+            <div class="oi-row">
+              <span class="oi-name">${i.item_emoji} ${i.item_name} <span class="oi-qty">× ${i.quantity}</span></span>
+              <span class="oi-price">${i.subtotal} DA</span>
+            </div>`).join('')}
+          <div class="oi-total"><span>Total</span><span class="val">${order.total} DA</span></div>
+        </div>
+
+        <div class="order-actions">
+          <button class="btn-refresh" onclick="refreshCurrent()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/>
+              <path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+            Refresh Status
+          </button>
+          <a href="menu.html" class="btn-new">+ New Order</a>
+        </div>
+      </div>`;
+
+    el.querySelectorAll('.reveal-on-scroll').forEach(e => revealObserver.observe(e));
+  }
+
+  // ── My recent orders ─────────────────────────────────────
+  async function renderMyOrders() {
+    const user = Auth.get();
+    if (!user) return;
+
+    try {
+      const r = await API.get('api/tracking.php?mine=1');
+      if (!r.success || !r.data.length) return;
+
+      const el = document.getElementById('my-orders');
+      el.innerHTML = `
+        <div class="my-orders reveal-on-scroll stagger-2">
+          <h3>Your Recent Orders</h3>
+          ${r.data.map(o => `
+            <div class="order-row" onclick="loadOrder(${o.id})">
+              <div class="or-left">
+                <div class="or-id">Order #${o.id}</div>
+                <div class="or-items">${o.item_lines} item${o.item_lines !== 1 ? 's' : ''} · ${o.total_qty} total</div>
+                <div class="or-date">${fmtDate(o.created_at)} · Table ${o.table_number}</div>
+              </div>
+              <div class="or-right">
+                <span class="or-total">${o.total} DA</span>
+                ${statusBadge(o.status)}
+              </div>
+            </div>`).join('')}
+        </div>`;
+      el.querySelectorAll('.reveal-on-scroll').forEach(e => revealObserver.observe(e));
+    } catch { /* not logged in or server error */ }
+  }
+
+  // ── Helpers ──────────────────────────────────────────────
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleString('en-GB', {
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function statusBadge(s) {
+    const label = { pending:'Pending', preparing:'Preparing', ready:'Ready',
+                    delivered:'Delivered', cancelled:'Cancelled' }[s] || s;
+    return `<span class="status-badge status-${s}">${label}</span>`;
+  }
+
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+  }, { threshold: 0.06 });
+  document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
+
+  function openMobileMenu()  { document.getElementById('mobile-menu').classList.add('open');    document.body.style.overflow='hidden'; }
+  function closeMobileMenu() { document.getElementById('mobile-menu').classList.remove('open'); document.body.style.overflow=''; }
+  const header = document.getElementById('site-header');
+  const brandText = document.getElementById('brand-text');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 20) { header.classList.add('scrolled'); brandText.style.display='block'; }
+    else header.classList.remove('scrolled');
+  }, { passive: true });
+</script>
+</body>
+</html>

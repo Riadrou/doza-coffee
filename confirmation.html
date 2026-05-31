@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed — CoffeeDoza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,500;1,600;1,700;1,900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+
+    /* ── Back Bar ── */
+    .back-bar {
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250,246,240,.95);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .back-bar a {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      font-style: italic;
+      transition: color .2s;
+    }
+    .back-bar a:hover { color: var(--accent); }
+    .back-bar-brand {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .back-bar-brand img {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+    }
+    .back-bar-brand span {
+      font-family: var(--font-display);
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* ── Page Wrap ── */
+    .confirm-page {
+      min-height: 100vh;
+      background: var(--background);
+    }
+
+    /* ── Hero Banner ── */
+    .confirm-hero {
+      background: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .confirm-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: .04;
+      pointer-events: none;
+    }
+    .confirm-hero-inner {
+      max-width: 48rem;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+    .confirm-check {
+      width: 56px; height: 56px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .confirm-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      font-weight: 600;
+      color: var(--primary-foreground);
+      line-height: 1.05;
+    }
+    .confirm-hero h1 .italic { color: var(--accent); }
+    .confirm-hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+    .confirm-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: .2rem;
+    }
+    .confirm-meta-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      color: rgba(250,246,240,.4);
+      font-family: var(--font-sans);
+    }
+    .confirm-meta-val {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--primary-foreground);
+    }
+    .confirm-meta-val.accent { color: var(--accent); }
+
+    /* ── Main Layout ── */
+    .confirm-wrap {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ── Shared Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .card-header {
+      padding: .9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+    .card-body { padding: 1.25rem; }
+
+    /* ── Status Timeline ── */
+    .status-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      position: relative;
+    }
+    .status-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .5rem;
+      position: relative;
+      text-align: center;
+    }
+    .status-step::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      right: -50%;
+      height: 2px;
+      background: var(--border);
+      z-index: 0;
+    }
+    .status-step:last-child::before { display: none; }
+    .status-dot {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      transition: all .3s;
+    }
+    .status-step.done .status-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .status-step.active .status-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(61,31,13,.12);
+    }
+    .status-step.done::before {
+      background: var(--accent);
+    }
+    .status-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-top: .25rem;
+    }
+    .status-step.done .status-label,
+    .status-step.active .status-label {
+      color: var(--foreground);
+    }
+    .status-time {
+      font-size: .625rem;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+    }
+    .status-step.active .status-time { color: var(--accent); font-weight: 600; }
+
+    /* ── ETA Banner ── */
+    .eta-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(200,112,42,.08);
+      border: 1px solid rgba(200,112,42,.2);
+      padding: 1rem 1.25rem;
+      gap: 1rem;
+    }
+    .eta-label {
+      font-size: .625rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+    }
+    .eta-time {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .eta-desc {
+      font-size: .8rem;
+      color: var(--muted-foreground);
+      font-style: italic;
+      font-family: var(--font-display);
+    }
+    .eta-icon {
+      color: var(--accent);
+      opacity: .6;
+    }
+
+    /* ── Order Items ── */
+    .order-items { display: flex; flex-direction: column; }
+    .order-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .order-item:last-child { border-bottom: none; }
+    .order-item-img {
+      width: 52px; height: 52px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .order-item-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: sepia(8%);
+    }
+    .order-item-info { flex: 1; }
+    .order-item-name {
+      font-family: var(--font-display);
+      font-size: .975rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .order-item-note {
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      margin-top: .15rem;
+    }
+    .order-item-qty {
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--muted-foreground);
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      width: 22px; height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .order-item-price {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--foreground);
+      flex-shrink: 0;
+    }
+
+    /* ── Totals ── */
+    .totals-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .totals-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-size: .875rem;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+    }
+    .totals-row:last-child { border-bottom: none; }
+    .totals-row.total {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .totals-row .accent { color: var(--accent); }
+
+    /* ── Delivery Info ── */
+    .delivery-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .delivery-cell {
+      padding: 1rem 1.25rem;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .delivery-cell:nth-child(even) { border-right: none; }
+    .delivery-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .delivery-cell-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--muted-foreground);
+      margin-bottom: .35rem;
+    }
+    .delivery-cell-val {
+      font-size: .875rem;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      color: var(--foreground);
+    }
+
+    /* ── Points Earned ── */
+    .points-banner {
+      background: var(--primary);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .points-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: .04;
+      pointer-events: none;
+    }
+    .points-icon {
+      width: 48px; height: 48px;
+      background: rgba(200,112,42,.15);
+      border: 1px solid rgba(200,112,42,.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.5rem;
+    }
+    .points-text { flex: 1; position: relative; z-index: 1; }
+    .points-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.45);
+      margin-bottom: .2rem;
+    }
+    .points-val {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .points-desc {
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.55);
+      margin-top: .15rem;
+    }
+    .points-total {
+      text-align: right;
+      position: relative;
+      z-index: 1;
+    }
+    .points-total-num {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--primary-foreground);
+    }
+    .points-total-lbl {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: rgba(250,246,240,.4);
+      font-family: var(--font-sans);
+    }
+
+    /* ── CTA Buttons ── */
+    .confirm-ctas {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+    @media (min-width: 480px) {
+      .confirm-ctas { flex-direction: row; }
+    }
+    .btn-primary-full {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      padding: .9rem 1.5rem;
+      font-size: .75rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      transition: background .2s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-primary-full:hover { background: var(--accent); }
+    .btn-outline-full {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      background: transparent;
+      color: var(--primary);
+      padding: .9rem 1.5rem;
+      font-size: .75rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      transition: background .2s, color .2s;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+    }
+    .btn-outline-full:hover { background: var(--primary); color: var(--primary-foreground); }
+
+    /* ── Pulse animation for active step ── */
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(61,31,13,.3); }
+      50%       { box-shadow: 0 0 0 6px rgba(61,31,13,.0); }
+    }
+    .status-step.active .status-dot {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    /* Fade-in stagger */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .6s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .delay-1 { animation-delay: .1s; }
+    .delay-2 { animation-delay: .2s; }
+    .delay-3 { animation-delay: .3s; }
+    .delay-4 { animation-delay: .4s; }
+    .delay-5 { animation-delay: .5s; }
+    .delay-6 { animation-delay: .6s; }
+
+  </style>
+</head>
+<body>
+
+<div class="confirm-page">
+
+  <!-- BACK BAR -->
+  <div class="back-bar">
+    <a href="menu.html">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back to Menu
+    </a>
+    <div class="back-bar-brand">
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=80&h=80&fit=crop" alt="CoffeeDoza" />
+      <span>CoffeeDoza</span>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <div class="confirm-hero">
+    <div class="confirm-hero-inner">
+      <div class="confirm-check">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h1>Order <span class="italic">Confirmed!</span></h1>
+      <div class="confirm-hero-meta">
+        <div class="confirm-meta-item">
+          <span class="confirm-meta-label">Order ID</span>
+          <span class="confirm-meta-val accent" id="order-id">#CD-7842</span>
+        </div>
+        <div class="confirm-meta-item">
+          <span class="confirm-meta-label">Placed at</span>
+          <span class="confirm-meta-val" id="order-time">9:14 AM</span>
+        </div>
+        <div class="confirm-meta-item">
+          <span class="confirm-meta-label">Type</span>
+          <span class="confirm-meta-val">Pickup</span>
+        </div>
+        <div class="confirm-meta-item">
+          <span class="confirm-meta-label">Payment</span>
+          <span class="confirm-meta-val">Visa ···4821</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="confirm-wrap">
+
+    <!-- STATUS TIMELINE -->
+    <div class="card fade-up delay-1">
+      <div class="card-header">
+        <span class="card-title">Order Status</span>
+        <span style="font-size:.7rem;font-family:var(--font-sans);color:var(--accent);font-weight:600;">● Live</span>
+      </div>
+      <div class="card-body">
+        <div class="status-bar">
+          <div class="status-step done">
+            <div class="status-dot">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <span class="status-label">Received</span>
+            <span class="status-time">9:14 AM</span>
+          </div>
+          <div class="status-step active">
+            <div class="status-dot">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            </div>
+            <span class="status-label">Preparing</span>
+            <span class="status-time">Now</span>
+          </div>
+          <div class="status-step">
+            <div class="status-dot"></div>
+            <span class="status-label">Ready</span>
+            <span class="status-time">~9:29 AM</span>
+          </div>
+          <div class="status-step">
+            <div class="status-dot"></div>
+            <span class="status-label">Picked Up</span>
+            <span class="status-time">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ETA BANNER -->
+    <div class="eta-banner fade-up delay-2">
+      <div>
+        <div class="eta-label">Estimated Ready</div>
+        <div class="eta-time">9:29 AM</div>
+        <div class="eta-desc">Approx. 15 minutes</div>
+      </div>
+      <svg class="eta-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+
+    <!-- ORDER ITEMS -->
+    <div class="card fade-up delay-3">
+      <div class="card-header">
+        <span class="card-title">Your Order</span>
+        <span style="font-size:.72rem;font-family:var(--font-sans);color:var(--muted-foreground);">3 items</span>
+      </div>
+      <div class="order-items">
+        <div class="order-item">
+          <div class="order-item-img">
+            <img src="https://images.unsplash.com/photo-1561882468-9110e03e0f78?w=200&q=80" alt="Caramel Cloud Latte" />
+          </div>
+          <div class="order-item-info">
+            <div class="order-item-name">Caramel Cloud Latte</div>
+            <div class="order-item-note">Oat milk · Extra caramel</div>
+          </div>
+          <div class="order-item-qty">×1</div>
+          <div class="order-item-price">$5.75</div>
+        </div>
+        <div class="order-item">
+          <div class="order-item-img">
+            <img src="https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?w=200&q=80" alt="Signature Espresso" />
+          </div>
+          <div class="order-item-info">
+            <div class="order-item-name">Signature Espresso</div>
+            <div class="order-item-note">Double shot · No sugar</div>
+          </div>
+          <div class="order-item-qty">×2</div>
+          <div class="order-item-price">$7.00</div>
+        </div>
+        <div class="order-item">
+          <div class="order-item-img">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=80" alt="Almond Croissant" />
+          </div>
+          <div class="order-item-info">
+            <div class="order-item-name">Almond Croissant</div>
+            <div class="order-item-note">Warmed</div>
+          </div>
+          <div class="order-item-qty">×1</div>
+          <div class="order-item-price">$4.75</div>
+        </div>
+      </div>
+
+      <!-- TOTALS -->
+      <div class="totals-rows" style="border-top:1px solid var(--border);">
+        <div class="totals-row">
+          <span>Subtotal</span>
+          <span>$17.50</span>
+        </div>
+        <div class="totals-row">
+          <span>Tax (8.875%)</span>
+          <span>$1.55</span>
+        </div>
+        <div class="totals-row">
+          <span>Doza Points applied (50 pts)</span>
+          <span class="accent">−$2.00</span>
+        </div>
+        <div class="totals-row total">
+          <span>Total Charged</span>
+          <span>$17.05</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PICKUP INFO -->
+    <div class="card fade-up delay-4">
+      <div class="card-header">
+        <span class="card-title">Pickup Details</span>
+      </div>
+      <div class="delivery-grid">
+        <div class="delivery-cell">
+          <div class="delivery-cell-label">Location</div>
+          <div class="delivery-cell-val">CoffeeDoza Brooklyn</div>
+        </div>
+        <div class="delivery-cell">
+          <div class="delivery-cell-label">Address</div>
+          <div class="delivery-cell-val">142 Atlantic Ave, Brooklyn</div>
+        </div>
+        <div class="delivery-cell">
+          <div class="delivery-cell-label">Name on Order</div>
+          <div class="delivery-cell-val">Maya Chen</div>
+        </div>
+        <div class="delivery-cell">
+          <div class="delivery-cell-label">Phone</div>
+          <div class="delivery-cell-val">+1 917 ··· 4821</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOZA POINTS EARNED -->
+    <div class="points-banner fade-up delay-5">
+      <div class="points-icon">✨</div>
+      <div class="points-text">
+        <div class="points-label">Points Earned This Order</div>
+        <div class="points-val">+17 Doza Points</div>
+        <div class="points-desc">Your new balance: 267 pts · Next reward at 350 pts</div>
+      </div>
+      <div class="points-total">
+        <div class="points-total-num">267</div>
+        <div class="points-total-lbl">Total pts</div>
+      </div>
+    </div>
+
+    <!-- CTA BUTTONS -->
+    <div class="confirm-ctas fade-up delay-6">
+      <a href="tracking.html" class="btn-primary-full">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Track My Order
+      </a>
+      <a href="menu.html" class="btn-outline-full">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/></svg>
+        Order Again
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  /* ============================================================
+     confirmation.html — loads real order from api/tracking.php
+     URL: confirmation.html?id=42
+  ============================================================ */
+  document.addEventListener('DOMContentLoaded', async () => {
+    const orderId = new URLSearchParams(location.search).get('id');
+    if (!orderId) { showFallback(); return; }
+
+    try {
+      const r = await API.get(`api/tracking.php?id=${orderId}`);
+      if (!r.success) { showFallback(); return; }
+      populatePage(r.data.order);
+    } catch {
+      showFallback();
+    }
+  });
+
+  function showFallback() {
+    // If no order ID in URL, just show the page as-is with current time
+    const now = new Date();
+    const el = document.getElementById('order-time');
+    if (el) el.textContent = now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+    const idEl = document.getElementById('order-id');
+    if (idEl) idEl.textContent = '#—';
+  }
+
+  function fmtTime(iso) {
+    return new Date(iso).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  }
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+  }
+
+  function populatePage(order) {
+    // Order ID + time
+    document.getElementById('order-id').textContent  = '#' + order.id;
+    document.getElementById('order-time').textContent = fmtTime(order.created_at);
+
+    // ETA — 15 min from order time
+    const eta = new Date(new Date(order.created_at).getTime() + 15 * 60000);
+    document.getElementById('eta-time').textContent = eta.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+
+    // Status timeline
+    const STATUSES = ['pending','preparing','ready','delivered'];
+    const curIdx   = STATUSES.indexOf(order.status);
+    document.querySelectorAll('.status-step').forEach((step, i) => {
+      step.classList.remove('done','active');
+      if (i < curIdx)      step.classList.add('done');
+      else if (i === curIdx) step.classList.add('active');
+    });
+
+    // Customer name
+    const nameEl = document.querySelector('.delivery-cell-val');
+    if (nameEl) nameEl.textContent = order.customer_name;
+
+    // Table number
+    const tableCells = document.querySelectorAll('.delivery-cell-val');
+    if (tableCells[1]) tableCells[1].textContent = 'Table ' + order.table_number;
+
+    // Items list
+    const itemsContainer = document.querySelector('.order-items');
+    if (itemsContainer && order.items.length) {
+      itemsContainer.innerHTML = order.items.map(i => `
+        <div class="order-item">
+          <div class="order-item-img" style="display:flex;align-items:center;justify-content:center;font-size:2rem;background:var(--secondary);">
+            ${i.item_emoji}
+          </div>
+          <div class="order-item-info">
+            <div class="order-item-name">${i.item_name}</div>
+          </div>
+          <div class="order-item-qty">×${i.quantity}</div>
+          <div class="order-item-price">${i.subtotal} DA</div>
+        </div>`).join('');
+    }
+
+    // Totals
+    const totalRows = document.querySelector('.totals-rows');
+    if (totalRows) {
+      totalRows.innerHTML = `
+        <div class="totals-row">
+          <span>Items (${order.items.reduce((s,i)=>s+i.quantity,0)})</span>
+          <span>${order.total} DA</span>
+        </div>
+        <div class="totals-row total">
+          <span>Total</span>
+          <span>${order.total} DA</span>
+        </div>`;
+    }
+
+    // Points earned
+    if (order.points_earned > 0) {
+      const ptsBanner = document.querySelector('.points-banner');
+      if (ptsBanner) {
+        ptsBanner.querySelector('.points-val').textContent  = '+' + order.points_earned + ' Doza Points';
+        ptsBanner.querySelector('.points-desc').textContent = 'Points added to your account automatically.';
+        ptsBanner.querySelector('.points-total-num').textContent = order.points_earned;
+      }
+    }
+
+    // Track button href
+    document.querySelector('a[href="tracking.html"]').href = `tracking.html?id=${order.id}`;
+  }
+</script>
+</body>
+</html>

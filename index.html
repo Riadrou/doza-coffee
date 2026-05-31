@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Coffee DOZA — Your Daily Dose of Delight</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* ---- HERO ---- */
+    .hero {
+      min-height:100vh; display:flex; align-items:center;
+      background:var(--dark);
+      position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute;
+      width:700px; height:700px; border-radius:50%;
+      background:radial-gradient(circle, rgba(200,149,108,.15) 0%, transparent 70%);
+      right:-150px; top:50%; transform:translateY(-50%);
+      pointer-events:none;
+    }
+    .hero-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      align-items:center; gap:4rem; padding:8rem 0 5rem;
+    }
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:rgba(200,149,108,.15); border:1px solid rgba(200,149,108,.3);
+      color:var(--primary); padding:.4rem 1rem; border-radius:2rem;
+      font-size:.74rem; letter-spacing:.1em; text-transform:uppercase;
+      margin-bottom:1.5rem;
+    }
+    .hero-title {
+      font-size:clamp(2.4rem,4vw,3.6rem);
+      color:#fff; line-height:1.15; margin-bottom:1.2rem;
+    }
+    .hero-title em { font-style:italic; color:var(--primary); }
+    .hero-sub {
+      color:rgba(255,255,255,.55); font-size:1rem; line-height:1.8;
+      margin-bottom:2.2rem; max-width:460px;
+    }
+    .hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+    .hero-visual {
+      display:flex; align-items:center; justify-content:center;
+    }
+    .hero-logo-circle {
+      width:300px; height:300px; border-radius:50%;
+      background:rgba(200,149,108,.08); border:2px solid rgba(200,149,108,.2);
+      display:flex; align-items:center; justify-content:center;
+      animation:float 4s ease-in-out infinite;
+    }
+    .hero-logo-circle img { width:250px; height:250px; border-radius:50%; object-fit:cover; }
+    .hero-logo-fallback {
+      text-align:center; color:var(--primary);
+      font-family:'Playfair Display',serif;
+    }
+    .hero-logo-fallback .big { font-size:4rem; font-weight:700; display:block; }
+    .hero-logo-fallback .small { font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; opacity:.7; }
+    @keyframes float {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-12px); }
+    }
+
+    /* ---- STATS BAR ---- */
+    .stats-bar {
+      background:var(--primary); padding:1.5rem 0;
+    }
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:1rem; text-align:center;
+    }
+    .stat-item { color:#fff; }
+    .stat-num { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; display:block; }
+    .stat-lbl { font-size:.78rem; opacity:.75; letter-spacing:.06em; text-transform:uppercase; }
+
+    /* ---- FEATURES ---- */
+    .features-grid {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem;
+      margin-top:2.5rem;
+    }
+    .feat-card {
+      background:#fff; border-radius:var(--radius-lg);
+      padding:2rem; border:1px solid var(--border);
+      transition:all .3s; text-align:center;
+    }
+    .feat-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); }
+    .feat-icon { font-size:2.5rem; margin-bottom:1rem; }
+    .feat-card h3 { font-size:1.05rem; margin-bottom:.5rem; }
+    .feat-card p { color:var(--muted); font-size:.88rem; line-height:1.7; }
+
+    /* ---- CATEGORIES PREVIEW ---- */
+    .cats-section { background:var(--dark); padding:4rem 0; }
+    .cats-section .section-header h2 { color:#fff; }
+    .cats-section .section-header p { color:rgba(255,255,255,.5); }
+    .cats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:1rem;
+    }
+    .cat-card {
+      background:rgba(255,255,255,.05); border:1px solid rgba(200,149,108,.15);
+      border-radius:var(--radius-lg); padding:1.5rem; text-align:center;
+      cursor:pointer; transition:all .2s; text-decoration:none;
+    }
+    .cat-card:hover { background:rgba(200,149,108,.12); border-color:var(--primary); transform:translateY(-2px); }
+    .cat-icon { font-size:2rem; margin-bottom:.6rem; }
+    .cat-name { color:#fff; font-size:.88rem; font-weight:500; }
+
+    /* ---- HOURS ---- */
+    .hours-section { background:var(--light); padding:4rem 0; }
+    .hours-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:center; }
+    .hours-card {
+      background:#fff; border-radius:var(--radius-lg); padding:2rem;
+      border:1px solid var(--border); box-shadow:var(--shadow);
+    }
+    .hours-card h3 { font-size:1.2rem; margin-bottom:1.2rem; color:var(--dark); }
+    .hours-row {
+      display:flex; justify-content:space-between; align-items:center;
+      padding:.65rem 0; border-bottom:1px solid var(--border);
+    }
+    .hours-row:last-child { border-bottom:none; }
+    .hours-day { font-weight:600; font-size:.9rem; }
+    .hours-time { color:var(--primary); font-weight:600; font-size:.88rem; }
+    .hours-note { display:flex; gap:.5rem; align-items:flex-start; margin-top:1rem; color:var(--muted); font-size:.82rem; }
+    .hours-cta h2 { font-size:2rem; margin-bottom:.8rem; }
+    .hours-cta p { color:var(--muted); margin-bottom:1.5rem; line-height:1.7; }
+    .phone-chip {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:var(--dark); color:#fff;
+      padding:.6rem 1.2rem; border-radius:var(--radius);
+      font-size:.9rem; margin-bottom:1.5rem;
+    }
+
+    @media(max-width:900px) {
+      .hero-grid { grid-template-columns:1fr; padding:6rem 0 3rem; }
+      .hero-visual { display:none; }
+      .features-grid, .cats-grid { grid-template-columns:repeat(2,1fr); }
+      .stats-grid { grid-template-columns:repeat(2,1fr); }
+      .hours-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">
+      <img src="images/logo.png" alt="Coffee DOZA" onerror="this.style.display='none'">
+      <div class="nav-logo-wordmark">Coffee DOZA<small>Your Daily Dose of Delight</small></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="tracking.html">Track Order</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="nav-cart-link">
+        🛒 Cart
+        <span class="cart-badge" id="cart-badge">0</span>
+      </a>
+      <div class="nav-user-info" id="nav-user-info"></div>
+      <div id="nav-login-link">
+        <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">☕ EST. 2024 · Algiers</div>
+        <h1 class="hero-title">
+          Your daily<br/><em>dose of delight</em><br/>— ordered online
+        </h1>
+        <p class="hero-sub">
+          Browse our full menu, place your order from your table, and let us take care of the rest. No waiting in line. Just great coffee.
+        </p>
+        <div class="hero-actions">
+          <a href="menu.html" class="btn btn-primary" style="font-size:1rem;padding:.85rem 2rem">Order Now →</a>
+          <a href="#hours" class="btn btn-outline" style="font-size:1rem;padding:.85rem 2rem">Opening Hours</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-logo-circle">
+          <img src="images/logo.png" alt="Coffee DOZA"
+               onerror="this.parentElement.innerHTML='<div class=\'hero-logo-fallback\'><span class=\'big\'>DO<br>ZA</span><span class=\'small\'>Coffee Brand</span></div>'">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item"><span class="stat-num">94+</span><span class="stat-lbl">Menu Items</span></div>
+      <div class="stat-item"><span class="stat-num">7AM</span><span class="stat-lbl">Opens Daily</span></div>
+      <div class="stat-item"><span class="stat-num">15+</span><span class="stat-lbl">Categories</span></div>
+      <div class="stat-item"><span class="stat-num">100%</span><span class="stat-lbl">Quality</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Why order online?</h2>
+      <p>Skip the queue, enjoy the coffee</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🛒</div>
+        <h3>Easy Ordering</h3>
+        <p>Browse the full menu, add items to your cart, and place your order in under a minute — all from your phone.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⏱️</div>
+        <h3>Real-time Tracking</h3>
+        <p>Watch your order status update live — from Pending to Preparing to Ready. You'll know exactly when to pick it up.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">☕</div>
+        <h3>Full Menu Access</h3>
+        <p>Every item from our physical menu is available online — hot coffees, frappuccinos, milkshakes, desserts and more.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES PREVIEW -->
+<section class="cats-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Explore the menu</h2>
+      <p>Something for every mood, every moment</p>
+    </div>
+    <div class="cats-grid">
+      <a href="menu.html?cat=hot-coffee" class="cat-card">
+        <div class="cat-icon">☕</div>
+        <div class="cat-name">Hot Coffee</div>
+      </a>
+      <a href="menu.html?cat=frappuccino" class="cat-card">
+        <div class="cat-icon">🧋</div>
+        <div class="cat-name">Frappuccino</div>
+      </a>
+      <a href="menu.html?cat=milkshake" class="cat-card">
+        <div class="cat-icon">🥤</div>
+        <div class="cat-name">Milkshake</div>
+      </a>
+      <a href="menu.html?cat=mojito" class="cat-card">
+        <div class="cat-icon">🍃</div>
+        <div class="cat-name">Mojito</div>
+      </a>
+      <a href="menu.html?cat=smoothie" class="cat-card">
+        <div class="cat-icon">🍓</div>
+        <div class="cat-name">Smoothie</div>
+      </a>
+      <a href="menu.html?cat=mocktail" class="cat-card">
+        <div class="cat-icon">🍹</div>
+        <div class="cat-name">Mocktail</div>
+      </a>
+      <a href="menu.html?cat=dessert" class="cat-card">
+        <div class="cat-icon">🍫</div>
+        <div class="cat-name">Desserts</div>
+      </a>
+      <a href="menu.html" class="cat-card">
+        <div class="cat-icon">🍽️</div>
+        <div class="cat-name">View All</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- HOURS -->
+<section class="hours-section" id="hours">
+  <div class="container">
+    <div class="hours-grid">
+      <div class="hours-card">
+        <h3>🕐 Opening Hours</h3>
+        <div class="hours-row">
+          <span class="hours-day">Saturday – Thursday</span>
+          <span class="hours-time">07:00 – 21:30</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Friday (morning)</span>
+          <span class="hours-time">07:30 – 11:30</span>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Friday (afternoon)</span>
+          <span class="hours-time">15:00 – 22:00</span>
+        </div>
+        <div class="hours-note">
+          ℹ️ Pâtisserie du jour available according to daily availability.
+        </div>
+      </div>
+      <div class="hours-cta">
+        <h2>Ready to order?</h2>
+        <p>Create a free account and start browsing our menu. Your order will be ready before you know it.</p>
+        <div class="phone-chip">📞 0562 90 14 76</div>
+        <br/>
+        <a href="menu.html" class="btn btn-primary" style="font-size:1rem;padding:.85rem 2rem">Browse Menu →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2024 Coffee <span>DOZA</span> · Your Daily Dose of Delight · 
+  <a href="https://www.tiktok.com/@doza.coffee8" target="_blank">@doza.coffee8</a></p>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  // Connect nav to real auth session
+  document.addEventListener('DOMContentLoaded', () => initNav());
+</script>
+</body>
+</html>

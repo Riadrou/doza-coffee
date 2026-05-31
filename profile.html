@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — CoffeeDoza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;0,600;0,700;0,900;1,300;1,400;1,500;1,600;1,700;1,900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+
+    /* ── Back Bar ── */
+    .back-bar {
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250,246,240,.95);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .back-bar a {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      font-style: italic;
+      transition: color .2s;
+    }
+    .back-bar a:hover { color: var(--accent); }
+    .back-bar-brand {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .back-bar-brand img {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+    }
+    .back-bar-brand span {
+      font-family: var(--font-display);
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* ── Profile Hero ── */
+    .profile-hero {
+      background: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: .04;
+      pointer-events: none;
+    }
+    .profile-hero-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    @media (min-width: 640px) {
+      .profile-hero-inner { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    }
+    .profile-identity {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .profile-avatar {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      border: 2.5px solid var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .profile-avatar img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .profile-name {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 600;
+      color: var(--primary-foreground);
+      line-height: 1.1;
+    }
+    .profile-email {
+      font-size: .8rem;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.5);
+      margin-top: .2rem;
+    }
+    .profile-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(200,112,42,.15);
+      border: 1px solid rgba(200,112,42,.3);
+      padding: .25rem .75rem;
+      margin-top: .5rem;
+      font-size: .625rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: var(--accent);
+    }
+    .profile-stats {
+      display: flex;
+      gap: 0;
+      border: 1px solid rgba(250,246,240,.1);
+      align-self: flex-start;
+    }
+    .profile-stat {
+      padding: .75rem 1.25rem;
+      border-right: 1px solid rgba(250,246,240,.1);
+      text-align: center;
+    }
+    .profile-stat:last-child { border-right: none; }
+    .profile-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .profile-stat-lbl {
+      font-size: .55rem;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      color: rgba(250,246,240,.4);
+      margin-top: .15rem;
+    }
+
+    /* ── Tab Nav ── */
+    .tab-nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--background);
+      position: sticky;
+      top: 53px;
+      z-index: 30;
+    }
+    @media (min-width: 768px) { .tab-nav { top: 57px; } }
+    .tab-nav-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      display: flex;
+      overflow-x: auto;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-nav-inner::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0;
+      padding: .9rem 1.25rem;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: none;
+      font-family: var(--font-sans);
+      font-size: .7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .2s, color .2s;
+      position: relative;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform .2s;
+    }
+    .tab-btn:hover { color: var(--foreground); background: var(--secondary); }
+    .tab-btn.active { color: var(--accent); }
+    .tab-btn.active::after { transform: scaleX(1); }
+
+    /* ── Content Layout ── */
+    .profile-wrap {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Shared Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+    .card-header {
+      padding: .9rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-title {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--muted-foreground);
+    }
+    .card-action {
+      font-size: .7rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: color .2s;
+    }
+    .card-action:hover { color: var(--primary); }
+    .card-body { padding: 1.25rem; }
+
+    /* ── Points Panel ── */
+    .points-hero {
+      background: var(--primary);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .points-hero { grid-template-columns: 1fr 1fr; }
+    }
+    .points-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: .04;
+      pointer-events: none;
+    }
+    .points-balance-wrap { position: relative; z-index: 1; }
+    .points-balance-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.4);
+      margin-bottom: .5rem;
+    }
+    .points-balance-val {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 600;
+      line-height: 1;
+      background: linear-gradient(90deg, #C8702A 0%, #E8903A 40%, #F5B87A 50%, #E8903A 60%, #C8702A 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+    .points-balance-sub {
+      font-size: .75rem;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.5);
+      margin-top: .5rem;
+    }
+
+    /* Progress to next reward */
+    .points-progress-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; }
+    .points-progress-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.4);
+      margin-bottom: .75rem;
+    }
+    .progress-bar-outer {
+      height: 6px;
+      background: rgba(250,246,240,.1);
+      margin-bottom: .75rem;
+      position: relative;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: var(--accent);
+      width: 76%;
+      transition: width 1s cubic-bezier(.16,1,.3,1);
+    }
+    .progress-rewards {
+      display: flex;
+      justify-content: space-between;
+      font-size: .625rem;
+      font-family: var(--font-sans);
+      color: rgba(250,246,240,.4);
+    }
+    .progress-rewards .next {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ── Reward Cards ── */
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+    }
+    @media (min-width: 640px) {
+      .rewards-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .reward-card {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      position: relative;
+      transition: background .2s;
+    }
+    .reward-card:hover { background: rgba(200,112,42,.04); }
+    .reward-card.locked { opacity: .5; }
+    .reward-card-icon { font-size: 1.75rem; margin-bottom: .5rem; }
+    .reward-card-name {
+      font-family: var(--font-display);
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: .25rem;
+    }
+    .reward-card-pts {
+      font-size: .65rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--accent);
+    }
+    .reward-card.locked .reward-card-pts { color: var(--muted-foreground); }
+    .reward-badge-unlocked {
+      position: absolute;
+      top: .6rem; right: .6rem;
+      background: rgba(46,125,50,.12);
+      border: 1px solid rgba(46,125,50,.2);
+      color: #2E7D32;
+      font-size: .55rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      padding: .15rem .45rem;
+    }
+    .btn-redeem {
+      margin-top: .75rem;
+      width: 100%;
+      border: 1px solid var(--primary);
+      background: none;
+      color: var(--primary);
+      font-size: .6rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      padding: .45rem;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .btn-redeem:hover { background: var(--primary); color: var(--primary-foreground); }
+    .btn-redeem:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── Order History ── */
+    .order-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .order-row:last-child { border-bottom: none; }
+    .order-row:hover { background: rgba(237,224,212,.3); }
+    .order-row-icon {
+      width: 40px; height: 40px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--muted-foreground);
+    }
+    .order-row-info { flex: 1; min-width: 0; }
+    .order-row-id {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .order-row-items {
+      font-family: var(--font-display);
+      font-size: .975rem;
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .order-row-date {
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      margin-top: .1rem;
+    }
+    .order-row-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: .3rem;
+      flex-shrink: 0;
+    }
+    .order-row-price {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+    .order-status {
+      display: inline-block;
+      padding: .18rem .55rem;
+      font-family: var(--font-sans);
+      font-size: .58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .status-delivered { background: rgba(46,125,50,.1); color: #2E7D32; border: 1px solid rgba(46,125,50,.2); }
+    .status-preparing { background: rgba(25,118,210,.1); color: #1565C0; border: 1px solid rgba(21,101,192,.2); }
+    .status-cancelled { background: rgba(183,28,28,.1); color: #B71C1C; border: 1px solid rgba(183,28,28,.2); }
+
+    /* ── Account Details Form ── */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    @media (min-width: 640px) {
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .settings-field {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .settings-field:nth-child(even) { border-right: none; }
+    @media (max-width: 639px) { .settings-field { border-right: none; } }
+    .settings-field:last-child,
+    .settings-field:nth-last-child(2):nth-child(odd) { border-bottom: none; }
+    .settings-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--muted-foreground);
+      display: block;
+      margin-bottom: .4rem;
+    }
+    .settings-input {
+      width: 100%;
+      background: none;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: .9rem;
+      font-weight: 500;
+      color: var(--foreground);
+      padding: 0;
+      transition: color .2s;
+    }
+    .settings-input:focus {
+      outline: none;
+      color: var(--accent);
+    }
+    .settings-input::placeholder { color: var(--muted-foreground); }
+
+    /* Save bar */
+    .save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      background: rgba(237,224,212,.3);
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+    .save-bar p {
+      font-size: .75rem;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      font-style: italic;
+    }
+    .btn-save {
+      background: var(--accent);
+      color: white;
+      padding: .6rem 1.5rem;
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      border: none;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-save:hover { background: var(--primary); }
+
+    /* ── Addresses ── */
+    .address-card {
+      padding: 1.1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .address-card:last-of-type { border-bottom: none; }
+    .address-card-info { flex: 1; }
+    .address-card-label {
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: .3rem;
+    }
+    .address-card-line {
+      font-size: .875rem;
+      font-family: var(--font-sans);
+      color: var(--foreground);
+      line-height: 1.5;
+    }
+    .address-card-actions {
+      display: flex;
+      gap: .5rem;
+    }
+    .btn-icon {
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      background: none;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-add-address {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin: 1rem 1.25rem;
+      color: var(--accent);
+      font-size: .75rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      background: none;
+      border: 1px dashed rgba(200,112,42,.4);
+      padding: .65rem 1rem;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      width: calc(100% - 2.5rem);
+    }
+    .btn-add-address:hover { border-color: var(--accent); background: rgba(200,112,42,.04); }
+
+    /* ── Danger Zone ── */
+    .danger-zone {
+      border: 1px solid rgba(183,28,28,.2);
+      background: rgba(183,28,28,.03);
+      margin-top: 1.5rem;
+    }
+    .danger-zone .card-header {
+      border-bottom-color: rgba(183,28,28,.15);
+    }
+    .danger-zone .card-title { color: #B71C1C; }
+    .danger-zone .card-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .danger-zone p {
+      font-size: .875rem;
+      font-family: var(--font-sans);
+      color: var(--muted-foreground);
+      max-width: 28rem;
+    }
+    .btn-danger {
+      background: none;
+      border: 1px solid rgba(183,28,28,.4);
+      color: #B71C1C;
+      padding: .6rem 1.25rem;
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+      white-space: nowrap;
+    }
+    .btn-danger:hover { background: rgba(183,28,28,.08); }
+
+    /* Fade-in */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp .6s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+    .delay-1 { animation-delay: .05s; }
+    .delay-2 { animation-delay: .15s; }
+    .delay-3 { animation-delay: .25s; }
+    .delay-4 { animation-delay: .35s; }
+
+    /* Logout link */
+    .logout-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .72rem;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: rgba(250,246,240,.4);
+      transition: color .2s;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .logout-link:hover { color: rgba(250,246,240,.8); }
+
+  </style>
+</head>
+<body>
+
+<!-- BACK BAR -->
+<div class="back-bar">
+  <a href="index.html">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Home
+  </a>
+  <div class="back-bar-brand">
+    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=80&h=80&fit=crop" alt="CoffeeDoza" />
+    <span>CoffeeDoza</span>
+  </div>
+</div>
+
+<!-- PROFILE HERO -->
+<div class="profile-hero">
+  <div class="profile-hero-inner">
+    <div class="profile-identity">
+      <div class="profile-avatar">
+        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80" alt="Maya Chen" />
+      </div>
+      <div>
+        <div class="profile-name">Maya Chen</div>
+        <div class="profile-email">maya.chen@example.com</div>
+        <div class="profile-tier">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Gold Member · Since Jan 2025
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-val">267</div>
+          <div class="profile-stat-lbl">Doza Pts</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-val">18</div>
+          <div class="profile-stat-lbl">Orders</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-val">$142</div>
+          <div class="profile-stat-lbl">Lifetime</div>
+        </div>
+      </div>
+      <button class="logout-link" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" onclick="switchTab('rewards', this)">Rewards</button>
+    <button class="tab-btn" onclick="switchTab('orders', this)">Order History</button>
+    <button class="tab-btn" onclick="switchTab('account', this)">Account</button>
+    <button class="tab-btn" onclick="switchTab('addresses', this)">Addresses</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="profile-wrap">
+
+  <!-- ══ REWARDS TAB ══ -->
+  <div id="tab-rewards" class="tab-panel active">
+
+    <!-- Points Balance -->
+    <div class="points-hero fade-up delay-1">
+      <div class="points-balance-wrap">
+        <div class="points-balance-label">Your Balance</div>
+        <div class="points-balance-val">267</div>
+        <div style="font-size:.6rem;text-transform:uppercase;letter-spacing:.2em;font-family:var(--font-sans);color:rgba(250,246,240,.35);margin-top:.15rem;">Doza Points</div>
+        <div class="points-balance-sub">+17 earned on last order · 2× boost active on first order of the day</div>
+      </div>
+      <div class="points-progress-wrap">
+        <div class="points-progress-label">Progress to Free Monthly Bundle (350 pts)</div>
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" style="width:76%"></div>
+        </div>
+        <div class="progress-rewards">
+          <span>Current: 267</span>
+          <span class="next">83 pts to go →</span>
+        </div>
+        <div style="margin-top:1rem;font-size:.75rem;font-family:var(--font-sans);color:rgba(250,246,240,.45);font-style:italic;">
+          At your current order rate, you'll reach this in ~2 orders.
+        </div>
+      </div>
+    </div>
+
+    <!-- Reward Cards -->
+    <div class="card fade-up delay-2">
+      <div class="card-header">
+        <span class="card-title">Available Rewards</span>
+        <span style="font-size:.7rem;font-family:var(--font-sans);color:var(--muted-foreground);">2 unlocked</span>
+      </div>
+      <div class="rewards-grid">
+        <div class="reward-card">
+          <div class="reward-badge-unlocked">Unlocked</div>
+          <div class="reward-card-icon">☕</div>
+          <div class="reward-card-name">Free Drip Coffee</div>
+          <div class="reward-card-pts">50 pts</div>
+          <button class="btn-redeem">Redeem</button>
+        </div>
+        <div class="reward-card">
+          <div class="reward-badge-unlocked">Unlocked</div>
+          <div class="reward-card-icon">✨</div>
+          <div class="reward-card-name">Free Specialty Drink</div>
+          <div class="reward-card-pts">120 pts</div>
+          <button class="btn-redeem">Redeem</button>
+        </div>
+        <div class="reward-card">
+          <div class="reward-badge-unlocked">Unlocked</div>
+          <div class="reward-card-icon">🥐</div>
+          <div class="reward-card-name">Free Pastry Box</div>
+          <div class="reward-card-pts">200 pts</div>
+          <button class="btn-redeem">Redeem</button>
+        </div>
+        <div class="reward-card locked">
+          <div class="reward-card-icon">🎁</div>
+          <div class="reward-card-name">Free Monthly Bundle</div>
+          <div class="reward-card-pts">350 pts · 83 to go</div>
+          <button class="btn-redeem" disabled>Locked</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Points History -->
+    <div class="card fade-up delay-3">
+      <div class="card-header">
+        <span class="card-title">Points History</span>
+      </div>
+      <div>
+        <div class="order-row" style="cursor:default;">
+          <div class="order-row-icon" style="color:var(--accent);background:rgba(200,112,42,.08);">+17</div>
+          <div class="order-row-info">
+            <div class="order-row-items">Order #CD-7842 — 3 items</div>
+            <div class="order-row-date">Today · Pickup · Brooklyn</div>
+          </div>
+          <div class="order-row-meta">
+            <span style="font-family:var(--font-display);font-size:.875rem;color:var(--accent);font-weight:600;">+17 pts</span>
+          </div>
+        </div>
+        <div class="order-row" style="cursor:default;">
+          <div class="order-row-icon" style="color:var(--accent);background:rgba(200,112,42,.08);">−50</div>
+          <div class="order-row-info">
+            <div class="order-row-items">Redeemed — Free Drip Coffee</div>
+            <div class="order-row-date">May 6 · Used at checkout</div>
+          </div>
+          <div class="order-row-meta">
+            <span style="font-family:var(--font-display);font-size:.875rem;color:#B71C1C;font-weight:600;">−50 pts</span>
+          </div>
+        </div>
+        <div class="order-row" style="cursor:default;">
+          <div class="order-row-icon" style="color:var(--accent);background:rgba(200,112,42,.08);">+24</div>
+          <div class="order-row-info">
+            <div class="order-row-items">Order #CD-7614 — 2 items</div>
+            <div class="order-row-date">May 5 · Delivery · Brooklyn</div>
+          </div>
+          <div class="order-row-meta">
+            <span style="font-family:var(--font-display);font-size:.875rem;color:var(--accent);font-weight:600;">+24 pts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ ORDERS TAB ══ -->
+  <div id="tab-orders" class="tab-panel">
+
+    <div class="card fade-up delay-1">
+      <div class="card-header">
+        <span class="card-title">Order History</span>
+        <span style="font-size:.72rem;font-family:var(--font-sans);color:var(--muted-foreground);">18 orders</span>
+      </div>
+
+      <div class="order-row">
+        <div class="order-row-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="order-row-info">
+          <div class="order-row-id">#CD-7842</div>
+          <div class="order-row-items">Caramel Cloud Latte, Signature Espresso ×2, Almond Croissant</div>
+          <div class="order-row-date">Today, 9:14 AM · Pickup · Brooklyn</div>
+        </div>
+        <div class="order-row-meta">
+          <span class="order-row-price">$17.05</span>
+          <span class="order-status status-preparing">Preparing</span>
+        </div>
+      </div>
+
+      <div class="order-row">
+        <div class="order-row-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="order-row-info">
+          <div class="order-row-id">#CD-7614</div>
+          <div class="order-row-items">Cold Brew Reserve, Iced Matcha Latte</div>
+          <div class="order-row-date">May 5 · Delivery · Brooklyn</div>
+        </div>
+        <div class="order-row-meta">
+          <span class="order-row-price">$12.50</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+      </div>
+
+      <div class="order-row">
+        <div class="order-row-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="order-row-info">
+          <div class="order-row-id">#CD-7490</div>
+          <div class="order-row-items">Spiced Cappuccino, Almond Croissant</div>
+          <div class="order-row-date">May 3 · Pickup · Brooklyn</div>
+        </div>
+        <div class="order-row-meta">
+          <span class="order-row-price">$10.00</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+      </div>
+
+      <div class="order-row">
+        <div class="order-row-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="order-row-info">
+          <div class="order-row-id">#CD-7201</div>
+          <div class="order-row-items">Signature Espresso</div>
+          <div class="order-row-date">Apr 30 · Pickup · Brooklyn</div>
+        </div>
+        <div class="order-row-meta">
+          <span class="order-row-price">$3.50</span>
+          <span class="order-status status-cancelled">Cancelled</span>
+        </div>
+      </div>
+
+      <div style="padding:.9rem 1.25rem;text-align:center;">
+        <button style="font-size:.72rem;font-family:var(--font-sans);font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);background:none;border:none;cursor:pointer;">
+          Load More Orders ↓
+        </button>
+      </div>
+    </div>
+
+    <a href="tracking.html" style="display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.9rem;border:1px solid var(--border);background:var(--card);font-size:.72rem;font-family:var(--font-sans);font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--primary);transition:background .2s;" onmouseover="this.style.background='var(--secondary)'" onmouseout="this.style.background='var(--card)'">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Track an Order
+    </a>
+
+  </div>
+
+  <!-- ══ ACCOUNT TAB ══ -->
+  <div id="tab-account" class="tab-panel">
+
+    <div class="card fade-up delay-1">
+      <div class="card-header">
+        <span class="card-title">Personal Information</span>
+        <button class="card-action" onclick="toggleEdit()">Edit</button>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-field">
+          <label class="settings-label">Full Name</label>
+          <input class="settings-input" id="field-name" value="Maya Chen" readonly />
+        </div>
+        <div class="settings-field">
+          <label class="settings-label">Email Address</label>
+          <input class="settings-input" id="field-email" value="maya.chen@example.com" readonly />
+        </div>
+        <div class="settings-field">
+          <label class="settings-label">Phone Number</label>
+          <input class="settings-input" id="field-phone" value="+1 917 555 4821" readonly />
+        </div>
+        <div class="settings-field">
+          <label class="settings-label">Member Since</label>
+          <input class="settings-input" value="January 2025" readonly style="color:var(--muted-foreground);" />
+        </div>
+      </div>
+      <div class="save-bar" id="save-bar" style="display:none;">
+        <p>Changes will be saved to your account.</p>
+        <button class="btn-save" onclick="saveChanges()">Save Changes</button>
+      </div>
+    </div>
+
+    <div class="card fade-up delay-2">
+      <div class="card-header">
+        <span class="card-title">Security</span>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:.75rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;">
+          <div>
+            <div style="font-family:var(--font-sans);font-size:.875rem;font-weight:600;color:var(--foreground);">Password</div>
+            <div style="font-size:.75rem;color:var(--muted-foreground);margin-top:.15rem;">Last updated 3 months ago</div>
+          </div>
+          <button class="btn-save" style="background:var(--primary);" onmouseover="this.style.background='var(--accent)'" onmouseout="this.style.background='var(--primary)'">Change Password</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card danger-zone fade-up delay-3">
+      <div class="card-header">
+        <span class="card-title">Danger Zone</span>
+      </div>
+      <div class="card-body">
+        <p>Permanently delete your account and all associated data — orders, points, and payment methods. This action cannot be undone.</p>
+        <button class="btn-danger" onclick="confirm('Are you sure? This cannot be undone.') && alert('Account deletion requested.')">Delete Account</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ ADDRESSES TAB ══ -->
+  <div id="tab-addresses" class="tab-panel">
+
+    <div class="card fade-up delay-1">
+      <div class="card-header">
+        <span class="card-title">Saved Addresses</span>
+      </div>
+
+      <div class="address-card">
+        <div class="address-card-info">
+          <div class="address-card-label">🏠 Home · Default</div>
+          <div class="address-card-line">142 Atlantic Ave, Apt 3B<br/>Brooklyn, NY 11201</div>
+        </div>
+        <div class="address-card-actions">
+          <button class="btn-icon" title="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="address-card">
+        <div class="address-card-info">
+          <div class="address-card-label">🏢 Work</div>
+          <div class="address-card-line">250 Hudson Street, Floor 6<br/>New York, NY 10013</div>
+        </div>
+        <div class="address-card-actions">
+          <button class="btn-icon" title="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn-icon" title="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn-add-address">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add New Address
+      </button>
+    </div>
+
+  </div>
+
+</div><!-- /profile-wrap -->
+
+<script src="js/api.js"></script>
+<script>
+  /* ============================================================
+     profile.html — loads real data from api/profile.php
+  ============================================================ */
+  let profileData = null;
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Must be logged in
+    const user = await Auth.load();
+    if (!user) { location.href = 'login.html?next=profile.html'; return; }
+
+    await loadProfile();
+  });
+
+  async function loadProfile() {
+    try {
+      const r = await API.get('api/profile.php');
+      if (!r.success) { showToast('Could not load profile.', 'error'); return; }
+      profileData = r.data;
+      populatePage(r.data);
+    } catch {
+      showToast('Connection error. Is XAMPP running?', 'error');
+    }
+  }
+
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  function populatePage(data) {
+    const { profile, orders, points_log } = data;
+
+    // ── Hero ────────────────────────────────────────────────
+    document.querySelector('.profile-name').textContent  = profile.name;
+    document.querySelector('.profile-email').textContent = profile.email;
+
+    // Stats
+    const statVals = document.querySelectorAll('.profile-stat-val');
+    const totalSpent = orders.filter(o=>o.status==='delivered').reduce((s,o)=>s+o.total,0);
+    if (statVals[0]) statVals[0].textContent = profile.points;
+    if (statVals[1]) statVals[1].textContent = orders.length;
+    if (statVals[2]) statVals[2].textContent = totalSpent.toLocaleString() + ' DA';
+
+    // ── Points tab ─────────────────────────────────────────
+    const balVal = document.querySelector('.points-balance-val');
+    if (balVal) balVal.textContent = profile.points;
+
+    // Points history
+    const ptHistory = document.querySelectorAll('#tab-rewards .order-row');
+    const phContainer = ptHistory[0]?.parentElement;
+    if (phContainer && points_log.length) {
+      phContainer.innerHTML = points_log.map(p => `
+        <div class="order-row" style="cursor:default;">
+          <div class="order-row-icon" style="color:var(--accent);background:rgba(200,112,42,.08);font-size:.85rem;font-weight:700;">
+            ${p.points > 0 ? '+'+p.points : p.points}
+          </div>
+          <div class="order-row-info">
+            <div class="order-row-items">${p.note || (p.type === 'earned' ? 'Points earned' : 'Points spent')}</div>
+            <div class="order-row-date">${fmtDate(p.created_at)}</div>
+          </div>
+          <div class="order-row-meta">
+            <span style="font-family:var(--font-display);font-size:.875rem;color:${p.points>0?'var(--accent)':'#B71C1C'};font-weight:600;">
+              ${p.points > 0 ? '+' : ''}${p.points} pts
+            </span>
+          </div>
+        </div>`).join('');
+    }
+
+    // ── Orders tab ─────────────────────────────────────────
+    const ordersContainer = document.querySelector('#tab-orders .card > div:not(.card-header)');
+    if (ordersContainer && orders.length) {
+      const STATUS_CLASS = {
+        delivered:'status-delivered', preparing:'status-preparing',
+        pending:'status-preparing', ready:'status-preparing',
+        cancelled:'status-cancelled'
+      };
+      const STATUS_LABEL = {
+        pending:'Pending', preparing:'Preparing', ready:'Ready',
+        delivered:'Delivered', cancelled:'Cancelled'
+      };
+      ordersContainer.innerHTML = orders.map(o => `
+        <div class="order-row" onclick="location.href='tracking.html?id=${o.id}'">
+          <div class="order-row-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <div class="order-row-info">
+            <div class="order-row-id">Order #${o.id}</div>
+            <div class="order-row-items">${o.items_summary || '—'}</div>
+            <div class="order-row-date">${fmtDate(o.created_at)} · Table ${o.table_number}</div>
+          </div>
+          <div class="order-row-meta">
+            <span class="order-row-price">${Number(o.total).toLocaleString()} DA</span>
+            <span class="order-status ${STATUS_CLASS[o.status]||'status-preparing'}">${STATUS_LABEL[o.status]||o.status}</span>
+          </div>
+        </div>`).join('') +
+        `<div style="padding:.9rem 1.25rem;text-align:center;font-size:.75rem;color:var(--muted-foreground);">
+          Showing last ${orders.length} orders
+        </div>`;
+    }
+
+    // ── Account tab ────────────────────────────────────────
+    const nameField  = document.getElementById('field-name');
+    const emailField = document.getElementById('field-email');
+    const phoneField = document.getElementById('field-phone');
+    if (nameField)  nameField.value  = profile.name;
+    if (emailField) emailField.value = profile.email;
+    if (phoneField) phoneField.value = profile.phone || '';
+  }
+
+  // ── Tab switching ────────────────────────────────────────
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Edit profile ─────────────────────────────────────────
+  let editing = false;
+  function toggleEdit() {
+    editing = !editing;
+    ['field-name','field-phone'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.readOnly = !editing;
+      el.style.borderBottom = editing ? '1px solid var(--accent)' : '';
+    });
+    document.getElementById('save-bar').style.display = editing ? 'flex' : 'none';
+    document.querySelector('.card-action').textContent = editing ? 'Cancel' : 'Edit';
+    if (editing) document.getElementById('field-name')?.focus();
+  }
+
+  async function saveChanges() {
+    const name  = document.getElementById('field-name')?.value.trim();
+    const phone = document.getElementById('field-phone')?.value.trim();
+    if (!name) { showToast('Name cannot be empty.', 'error'); return; }
+
+    try {
+      const r = await API.post('api/profile.php', { name, phone });
+      if (!r.success) { showToast(r.error, 'error'); return; }
+      document.querySelector('.profile-name').textContent = name;
+      showToast('Changes saved!');
+      toggleEdit();
+    } catch {
+      showToast('Connection error.', 'error');
+    }
+  }
+
+  // ── Logout ───────────────────────────────────────────────
+  function doLogout() { Auth.logout(); }
+</script>
+</body>
+</html>

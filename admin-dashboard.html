@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — CoffeeDoza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { background: #F5EFE6; }
+
+    /* ADMIN NAV */
+    .admin-nav { position: sticky; top: 0; z-index: 50; background: var(--primary); border-bottom: 1px solid rgba(250,246,240,.1); padding: .75rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .admin-nav-logo { display: flex; align-items: center; gap: .6rem; }
+    .admin-nav-logo img { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--accent); object-fit: cover; }
+    .admin-brand { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--primary-foreground); }
+    .admin-brand small { display: block; font-size: .58rem; font-family: var(--font-sans); text-transform: uppercase; letter-spacing: .15em; color: var(--accent); font-style: normal; }
+    .admin-nav-links { display: flex; gap: .25rem; }
+    .admin-nav-link { padding: .45rem .9rem; font-family: var(--font-sans); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(250,246,240,.6); border: 1px solid transparent; transition: all .2s; text-decoration: none; }
+    .admin-nav-link:hover { color: var(--primary-foreground); border-color: rgba(250,246,240,.15); }
+    .admin-nav-link.active { color: var(--accent); border-color: rgba(200,112,42,.3); }
+    .admin-nav-right { display: flex; align-items: center; gap: .75rem; }
+    .admin-logout { font-family: var(--font-sans); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: rgba(250,246,240,.5); background: none; border: 1px solid rgba(250,246,240,.15); padding: .4rem .8rem; cursor: pointer; transition: all .2s; text-decoration: none; }
+    .admin-logout:hover { color: var(--primary-foreground); border-color: rgba(250,246,240,.35); }
+
+    /* LAYOUT */
+    .admin-wrap { max-width: 80rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+    /* PAGE TITLE */
+    .admin-title { margin-bottom: 2rem; }
+    .admin-title h1 { font-family: var(--font-display); font-size: clamp(1.6rem,3vw,2.25rem); font-weight: 600; color: var(--primary); margin-bottom: .25rem; }
+    .admin-title p { font-size: .875rem; color: var(--muted-foreground); }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; margin-bottom: 2rem; }
+    @media(min-width:640px){ .stats-grid { grid-template-columns: repeat(4,1fr); } }
+    .stat-card { background: var(--card); border: 1px solid var(--border); padding: 1.25rem; }
+    .stat-card-label { font-size: .65rem; text-transform: uppercase; letter-spacing: .15em; color: var(--muted-foreground); font-family: var(--font-sans); margin-bottom: .4rem; }
+    .stat-card-val { font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--primary); line-height: 1; }
+    .stat-card-val.accent { color: var(--accent); }
+    .stat-card-sub { font-size: .72rem; color: var(--muted-foreground); margin-top: .3rem; }
+
+    /* CONTROLS */
+    .controls { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.25rem; align-items: center; }
+    .filter-tabs { display: flex; border: 1px solid var(--border); background: var(--card); }
+    .filter-tab { padding: .55rem 1rem; font-family: var(--font-sans); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted-foreground); background: none; border: none; border-right: 1px solid var(--border); cursor: pointer; transition: all .2s; white-space: nowrap; }
+    .filter-tab:last-child { border-right: none; }
+    .filter-tab.active { background: var(--primary); color: var(--primary-foreground); }
+    .filter-tab:hover:not(.active) { background: var(--secondary); }
+    .search-admin { padding: .55rem 1rem; border: 1px solid var(--border); background: var(--card); font-family: var(--font-sans); font-size: .875rem; color: var(--foreground); width: 220px; }
+    .search-admin:focus { outline: none; border-color: var(--accent); }
+    .search-admin::placeholder { color: var(--muted-foreground); }
+    .btn-refresh-all { display: flex; align-items: center; gap: .5rem; background: var(--secondary); border: 1px solid var(--border); color: var(--primary); padding: .55rem 1rem; font-family: var(--font-sans); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; cursor: pointer; transition: background .2s; margin-left: auto; }
+    .btn-refresh-all:hover { background: var(--muted); }
+
+    /* ORDERS TABLE */
+    .orders-section { }
+    .orders-count { font-size: .78rem; color: var(--muted-foreground); margin-bottom: .75rem; }
+
+    .order-cards { display: flex; flex-direction: column; gap: .75rem; }
+    .ocard { background: var(--card); border: 1px solid var(--border); transition: border-color .2s; }
+    .ocard:hover { border-color: var(--accent); }
+    .ocard-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--border); background: rgba(61,31,13,.03); }
+    .ocard-id { font-family: var(--font-sans); font-size: .65rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted-foreground); }
+    .ocard-meta { display: flex; align-items: center; gap: 1rem; }
+    .ocard-name { font-family: var(--font-display); font-size: .95rem; font-weight: 600; color: var(--primary); }
+    .ocard-table { font-size: .72rem; color: var(--muted-foreground); background: var(--secondary); border: 1px solid var(--border); padding: .15rem .5rem; }
+    .ocard-date { font-size: .7rem; color: var(--muted-foreground); }
+    .ocard-body { padding: .9rem 1.25rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+    .ocard-items { font-size: .82rem; color: var(--muted-foreground); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ocard-items strong { color: var(--foreground); }
+    .ocard-total { font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; color: var(--accent); white-space: nowrap; }
+    .ocard-note { font-size: .78rem; color: var(--muted-foreground); font-style: italic; padding: 0 1.25rem .9rem; }
+    .ocard-actions { padding: .75rem 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .ocard-actions-label { font-size: .6rem; text-transform: uppercase; letter-spacing: .12em; color: var(--muted-foreground); margin-right: .25rem; }
+    .status-btn { padding: .38rem .75rem; font-family: var(--font-sans); font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; border: 1px solid var(--border); background: var(--secondary); color: var(--muted-foreground); cursor: pointer; transition: all .2s; }
+    .status-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--input); }
+    .status-btn.current { border-color: var(--accent); color: var(--accent); background: rgba(200,112,42,.08); }
+    .status-btn.cancel  { border-color: #B71C1C; color: #B71C1C; background: rgba(183,28,28,.06); }
+    .status-btn.cancel:hover { background: #B71C1C; color: #fff; }
+
+    /* STATUS BADGES */
+    .sbadge { display: inline-block; padding: .22rem .65rem; font-family: var(--font-sans); font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+    .sbadge-pending   { background: rgba(255,152,0,.12);  color: #E65100; border: 1px solid rgba(230,81,0,.2); }
+    .sbadge-preparing { background: rgba(25,118,210,.1);  color: #1565C0; border: 1px solid rgba(21,101,192,.18); }
+    .sbadge-ready     { background: rgba(46,125,50,.1);   color: #2E7D32; border: 1px solid rgba(46,125,50,.18); }
+    .sbadge-delivered { background: rgba(106,27,154,.08); color: #6A1B9A; border: 1px solid rgba(106,27,154,.18); }
+    .sbadge-cancelled { background: rgba(183,28,28,.08);  color: #B71C1C; border: 1px solid rgba(183,28,28,.18); }
+
+    /* EMPTY */
+    .no-orders { text-align: center; padding: 3rem; border: 1px solid var(--border); background: var(--card); }
+    .no-orders .ico { font-size: 2.5rem; margin-bottom: .75rem; }
+    .no-orders h3 { font-family: var(--font-display); font-size: 1.2rem; color: var(--primary); }
+    .no-orders p  { font-size: .875rem; color: var(--muted-foreground); margin-top: .3rem; }
+
+    /* TOAST */
+    #admin-toast { position: fixed; bottom: 2rem; right: 1.5rem; background: var(--primary); color: var(--primary-foreground); font-family: var(--font-sans); font-size: .875rem; font-weight: 600; padding: .875rem 1.5rem; z-index: 9999; box-shadow: 0 4px 20px rgba(0,0,0,.2); transition: opacity .3s, transform .3s; opacity: 0; transform: translateY(12px); pointer-events: none; border-left: 3px solid var(--accent); }
+    #admin-toast.show { opacity: 1; transform: translateY(0); }
+
+    @media(max-width:640px){
+      .admin-nav-links { display: none; }
+      .controls { flex-direction: column; align-items: stretch; }
+      .search-admin { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN NAV -->
+  <nav class="admin-nav">
+    <div class="admin-nav-logo">
+      <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=80&h=80&fit=crop" alt="CoffeeDoza" />
+      <div class="admin-brand">CoffeeDoza <small>Admin Panel</small></div>
+    </div>
+    <div class="admin-nav-links">
+      <a href="admin-dashboard.html" class="admin-nav-link active">Orders</a>
+      <a href="admin-menu.html" class="admin-nav-link">Menu Manager</a>
+      <a href="index.html" class="admin-nav-link">← Site</a>
+    </div>
+    <div class="admin-nav-right">
+      <span style="font-size:.72rem;color:rgba(250,246,240,.45);font-family:var(--font-sans)" id="admin-name-display"></span>
+      <a href="login.html" class="admin-logout">Logout</a>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <div class="admin-wrap">
+
+    <div class="admin-title reveal-on-scroll stagger-1">
+      <h1>Order Management</h1>
+      <p>Manage incoming orders, update statuses and track today's activity.</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid reveal-on-scroll stagger-2">
+      <div class="stat-card">
+        <div class="stat-card-label">Total Orders</div>
+        <div class="stat-card-val" id="stat-total">0</div>
+        <div class="stat-card-sub">All time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Pending</div>
+        <div class="stat-card-val accent" id="stat-pending">0</div>
+        <div class="stat-card-sub">Awaiting prep</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Preparing</div>
+        <div class="stat-card-val" id="stat-preparing">0</div>
+        <div class="stat-card-sub">In progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Revenue</div>
+        <div class="stat-card-val accent" id="stat-revenue">0</div>
+        <div class="stat-card-sub">Delivered orders</div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls reveal-on-scroll stagger-3">
+      <div class="filter-tabs" id="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-tab" onclick="setFilter('pending',this)">Pending</button>
+        <button class="filter-tab" onclick="setFilter('preparing',this)">Preparing</button>
+        <button class="filter-tab" onclick="setFilter('ready',this)">Ready</button>
+        <button class="filter-tab" onclick="setFilter('delivered',this)">Delivered</button>
+        <button class="filter-tab" onclick="setFilter('cancelled',this)">Cancelled</button>
+      </div>
+      <input class="search-admin" type="text" placeholder="Search name / ID…" id="admin-search" oninput="renderOrders()" />
+      <button class="btn-refresh-all" onclick="renderOrders()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+        Refresh
+      </button>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="orders-section reveal-on-scroll stagger-4">
+      <div class="orders-count" id="orders-count"></div>
+      <div class="order-cards" id="order-cards"></div>
+    </div>
+
+  </div>
+
+  <div id="admin-toast"></div>
+
+  <script src="js/api.js"></script>
+<script>
+  /* ============================================================
+     admin-dashboard.html — loads from admin/orders.php
+  ============================================================ */
+  let activeFilter = 'all';
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Guard — admin only
+    const user = await Auth.load();
+    if (!user || user.role !== 'admin') {
+      location.href = 'login.html'; return;
+    }
+    document.getElementById('admin-name-display').textContent = user.name;
+    await loadOrders();
+
+    // Auto-refresh every 20 seconds
+    setInterval(loadOrders, 20000);
+  });
+
+  // ── Load orders + stats from PHP ─────────────────────────
+  async function loadOrders() {
+    const q      = (document.getElementById('admin-search')?.value || '').trim();
+    const params = new URLSearchParams();
+    if (activeFilter !== 'all') params.set('status', activeFilter);
+    if (q) params.set('q', q);
+
+    try {
+      const r = await API.get(`admin/orders.php?${params}`);
+      if (!r.success) { showToast(r.error, 'error'); return; }
+      renderStats(r.data.stats);
+      renderOrders(r.data.orders);
+    } catch {
+      showToast('Could not reach server.', 'error');
+    }
+  }
+
+  function setFilter(f, btn) {
+    activeFilter = f;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    loadOrders();
+  }
+
+  // ── Stats ────────────────────────────────────────────────
+  function renderStats(s) {
+    document.getElementById('stat-total').textContent     = s.total || 0;
+    document.getElementById('stat-pending').textContent   = s.pending || 0;
+    document.getElementById('stat-preparing').textContent = s.preparing || 0;
+    document.getElementById('stat-revenue').textContent   =
+      Number(s.revenue || 0).toLocaleString() + ' DA';
+  }
+
+  // ── Orders list ──────────────────────────────────────────
+  function renderOrders(orders) {
+    document.getElementById('orders-count').textContent =
+      `Showing ${orders.length} order${orders.length !== 1 ? 's' : ''}`;
+
+    const container = document.getElementById('order-cards');
+    if (!orders.length) {
+      container.innerHTML = `<div class="no-orders">
+        <div class="ico">☕</div>
+        <h3>No orders found</h3>
+        <p>Try a different filter or search term.</p></div>`;
+      return;
+    }
+
+    const STATUS_LABEL = {
+      pending:'Pending', preparing:'Preparing', ready:'Ready',
+      delivered:'Delivered', cancelled:'Cancelled'
+    };
+    const STATUS_ICON = { pending:'⏳', preparing:'👨‍🍳', ready:'✅', delivered:'🎉', cancelled:'✕' };
+
+    const TYPE_INFO = {
+      'dine-in':  { icon:'🪑', color:'var(--border)',              bg:'transparent',            label: o => `Table ${o.table_number}` },
+      'pickup':   { icon:'🛒', color:'#1565C0',                    bg:'rgba(21,101,192,.06)',   label: o => 'Pickup at counter'       },
+      'delivery': { icon:'🛵', color:'var(--accent)',              bg:'rgba(200,112,42,.06)',   label: o => 'Delivery'                },
+    };
+
+    container.innerHTML = orders.map(o => {
+      const ti = TYPE_INFO[o.order_type] || TYPE_INFO['dine-in'];
+      return `
+      <div class="ocard" style="border-left:4px solid ${ti.color}">
+
+        <!-- HEADER -->
+        <div class="ocard-header">
+          <div>
+            <div class="ocard-id">Order #${o.id}</div>
+            <div class="ocard-meta">
+              <span class="ocard-name">${o.customer_name}</span>
+              <span class="ocard-table" style="background:${ti.bg};color:${ti.color};border-color:${ti.color};">
+                ${ti.icon} ${ti.label(o)}
+              </span>
+              ${o.user_email ? `<span class="ocard-table">${o.user_email}</span>` : ''}
+            </div>
+            <div class="ocard-date">${fmtDate(o.created_at)}</div>
+          </div>
+          <span class="sbadge sbadge-${o.status}">${STATUS_LABEL[o.status] || o.status}</span>
+        </div>
+
+        <!-- DELIVERY ADDRESS BLOCK -->
+        ${o.order_type === 'delivery' && o.delivery_address ? `
+        <div style="padding:.65rem 1.25rem;background:rgba(200,112,42,.05);border-bottom:1px solid var(--border);display:flex;gap:.7rem;align-items:flex-start;">
+          <span style="font-size:1rem;margin-top:.05rem;">📍</span>
+          <div>
+            <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted-foreground);">Delivery to</div>
+            <div style="font-size:.88rem;color:var(--foreground);margin-top:.15rem;">${o.delivery_address}</div>
+          </div>
+        </div>` : ''}
+
+        <!-- PICKUP INFO BLOCK -->
+        ${o.order_type === 'pickup' ? `
+        <div style="padding:.65rem 1.25rem;background:rgba(21,101,192,.04);border-bottom:1px solid var(--border);display:flex;gap:.7rem;align-items:center;">
+          <span>🛒</span>
+          <div style="font-size:.82rem;color:#1565C0;font-weight:600;">Customer will pick up at the counter</div>
+        </div>` : ''}
+
+        <!-- BODY -->
+        <div class="ocard-body">
+          <div class="ocard-items">
+            <strong>${o.total_qty} item${o.total_qty !== 1 ? 's' : ''}</strong>
+          </div>
+          <div style="text-align:right;">
+            ${o.order_type === 'delivery' && o.delivery_fee > 0
+              ? `<div style="font-size:.72rem;color:var(--muted-foreground);">+${Number(o.delivery_fee).toLocaleString()} DA delivery fee</div>`
+              : ''}
+            <div class="ocard-total">${Number(o.total).toLocaleString()} DA</div>
+          </div>
+        </div>
+
+        ${o.note ? `<div class="ocard-note">📝 ${o.note}</div>` : ''}
+
+        <!-- STATUS ACTIONS -->
+        <div class="ocard-actions">
+          <span class="ocard-actions-label">Status:</span>
+          ${['pending','preparing','ready','delivered'].map(s => `
+            <button class="status-btn${s === o.status ? ' current' : ''}"
+                    onclick="updateStatus(${o.id}, '${s}')">
+              ${STATUS_ICON[s]} ${STATUS_LABEL[s]}
+            </button>`).join('')}
+          ${o.status !== 'cancelled' && o.status !== 'delivered'
+            ? `<button class="status-btn cancel" onclick="updateStatus(${o.id},'cancelled')">✕ Cancel</button>`
+            : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ── Update status via PHP ────────────────────────────────
+  async function updateStatus(id, status) {
+    try {
+      const r = await API.post('admin/orders.php', { id, status });
+      if (!r.success) { showToast(r.error, 'error'); return; }
+      showToast(`Order #${id} → ${status}`);
+      loadOrders();
+    } catch {
+      showToast('Connection error.', 'error');
+    }
+  }
+
+  function fmtDate(iso) {
+    return new Date(iso).toLocaleString('en-GB', {
+      day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'
+    });
+  }
+
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('revealed'); });
+  }, { threshold: 0.05 });
+  document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
